@@ -1,0 +1,376 @@
+{
+  "infrastructure_topology": {
+    "services": [
+      {
+        "id": "web-server-01",
+        "name": "Web Server 01",
+        "type": "web_server",
+        "status": "critical",
+        "region": "us-east-1",
+        "environment": "production",
+        "metrics": {
+          "cpu_usage": 89.5,
+          "memory_usage": 67.2,
+          "disk_usage": 45.3,
+          "response_time_ms": 234,
+          "requests_per_minute": 1250
+        },
+        "health_checks": {
+          "http_endpoint": "unhealthy",
+          "database_connection": "healthy",
+          "cache_connection": "healthy"
+        }
+      },
+      {
+        "id": "web-server-02",
+        "name": "Web Server 02",
+        "type": "web_server",
+        "status": "healthy",
+        "region": "us-east-1",
+        "environment": "production",
+        "metrics": {
+          "cpu_usage": 45.2,
+          "memory_usage": 34.8,
+          "disk_usage": 42.1,
+          "response_time_ms": 89,
+          "requests_per_minute": 850
+        },
+        "health_checks": {
+          "http_endpoint": "healthy",
+          "database_connection": "healthy",
+          "cache_connection": "healthy"
+        }
+      },
+      {
+        "id": "load-balancer-01",
+        "name": "Load Balancer 01",
+        "type": "load_balancer",
+        "status": "healthy",
+        "region": "us-east-1",
+        "environment": "production",
+        "metrics": {
+          "throughput_mbps": 1200,
+          "active_connections": 3450,
+          "cpu_usage": 23.4,
+          "memory_usage": 18.9
+        },
+        "health_checks": {
+          "backend_servers": "warning",
+          "ssl_certificates": "healthy"
+        }
+      },
+      {
+        "id": "database-01",
+        "name": "Primary Database",
+        "type": "database",
+        "status": "warning",
+        "region": "us-east-1",
+        "environment": "production",
+        "metrics": {
+          "cpu_usage": 78.6,
+          "memory_usage": 89.2,
+          "disk_usage": 67.8,
+          "active_connections": 85,
+          "query_time_avg_ms": 2300,
+          "transactions_per_second": 456
+        },
+        "health_checks": {
+          "connectivity": "healthy",
+          "replication": "healthy",
+          "storage": "warning"
+        }
+      },
+      {
+        "id": "database-02",
+        "name": "Secondary Database",
+        "type": "database",
+        "status": "healthy",
+        "region": "us-west-2",
+        "environment": "production",
+        "metrics": {
+          "cpu_usage": 34.2,
+          "memory_usage": 45.6,
+          "disk_usage": 56.3,
+          "active_connections": 23,
+          "query_time_avg_ms": 850,
+          "transactions_per_second": 123
+        },
+        "health_checks": {
+          "connectivity": "healthy",
+          "replication": "healthy",
+          "storage": "healthy"
+        }
+      },
+      {
+        "id": "cache-server-01",
+        "name": "Redis Cache Server",
+        "type": "cache",
+        "status": "critical",
+        "region": "us-east-1",
+        "environment": "production",
+        "metrics": {
+          "memory_usage": 95.4,
+          "hit_rate": 0.67,
+          "operations_per_second": 15000,
+          "evicted_keys": 2345,
+          "expired_keys": 890
+        },
+        "health_checks": {
+          "connectivity": "healthy",
+          "memory_pressure": "critical"
+        }
+      },
+      {
+        "id": "storage-system-01",
+        "name": "Primary Storage",
+        "type": "storage",
+        "status": "healthy",
+        "region": "us-east-1",
+        "environment": "production",
+        "metrics": {
+          "usage_percentage": 67.8,
+          "iops": 4500,
+          "throughput_mbps": 850,
+          "latency_ms": 12
+        },
+        "health_checks": {
+          "disk_health": "healthy",
+          "raid_status": "healthy"
+        }
+      },
+      {
+        "id": "kafka-broker-01",
+        "name": "Kafka Message Broker",
+        "type": "message_queue",
+        "status": "healthy",
+        "region": "us-east-1",
+        "environment": "production",
+        "metrics": {
+          "messages_per_second": 8500,
+          "consumer_lag": 12,
+          "disk_usage": 34.5,
+          "network_throughput_mbps": 234
+        },
+        "health_checks": {
+          "zookeeper_connection": "healthy",
+          "topic_replication": "healthy"
+        }
+      }
+    ],
+    "dependencies": [
+      {
+        "source": "load-balancer-01",
+        "target": "web-server-01",
+        "type": "routes_to",
+        "weight": 3,
+        "description": "Load balancer routes traffic to web server"
+      },
+      {
+        "source": "load-balancer-01",
+        "target": "web-server-02",
+        "type": "routes_to",
+        "weight": 3,
+        "description": "Load balancer routes traffic to web server"
+      },
+      {
+        "source": "web-server-01",
+        "target": "database-01",
+        "type": "depends_on",
+        "weight": 5,
+        "description": "Web server depends on primary database"
+      },
+      {
+        "source": "web-server-01",
+        "target": "cache-server-01",
+        "type": "depends_on",
+        "weight": 3,
+        "description": "Web server uses cache for performance"
+      },
+      {
+        "source": "web-server-02",
+        "target": "database-02",
+        "type": "depends_on",
+        "weight": 5,
+        "description": "Web server depends on secondary database"
+      },
+      {
+        "source": "database-01",
+        "target": "storage-system-01",
+        "type": "depends_on",
+        "weight": 4,
+        "description": "Database stores data on storage system"
+      },
+      {
+        "source": "database-02",
+        "target": "storage-system-01",
+        "type": "depends_on",
+        "weight": 4,
+        "description": "Database stores data on storage system"
+      },
+      {
+        "source": "web-server-01",
+        "target": "kafka-broker-01",
+        "type": "publishes_to",
+        "weight": 2,
+        "description": "Web server publishes events to Kafka"
+      },
+      {
+        "source": "web-server-02",
+        "target": "kafka-broker-01",
+        "type": "publishes_to",
+        "weight": 2,
+        "description": "Web server publishes events to Kafka"
+      }
+    ]
+  },
+  "sample_alerts": [
+    {
+      "id": 1,
+      "severity": "critical",
+      "service": "web-server-01",
+      "title": "High CPU Usage Alert",
+      "message": "CPU usage has exceeded 85% for more than 5 minutes",
+      "timestamp": "2024-01-10T10:00:00Z",
+      "tags": ["performance", "cpu", "threshold"],
+      "metrics": {
+        "current_value": 89.5,
+        "threshold": 85.0,
+        "duration_minutes": 8
+      }
+    },
+    {
+      "id": 2,
+      "severity": "warning",
+      "service": "database-01",
+      "title": "Slow Query Performance",
+      "message": "Average query time has increased to 2.3 seconds",
+      "timestamp": "2024-01-10T10:05:00Z",
+      "tags": ["performance", "database", "latency"],
+      "metrics": {
+        "current_value": 2300,
+        "threshold": 1000,
+        "affected_queries": 156
+      }
+    },
+    {
+      "id": 3,
+      "severity": "critical",
+      "service": "cache-server-01",
+      "title": "Memory Usage Critical",
+      "message": "Redis memory usage at 95.4%, approaching limit",
+      "timestamp": "2024-01-10T10:03:00Z",
+      "tags": ["memory", "cache", "critical"],
+      "metrics": {
+        "current_value": 95.4,
+        "threshold": 90.0,
+        "evicted_keys": 2345
+      }
+    },
+    {
+      "id": 4,
+      "severity": "warning",
+      "service": "load-balancer-01",
+      "title": "Backend Server Health Check Failed",
+      "message": "Health check for web-server-01 is failing",
+      "timestamp": "2024-01-10T10:02:00Z",
+      "tags": ["health-check", "connectivity", "load-balancer"],
+      "metrics": {
+        "failed_checks": 3,
+        "success_rate": 0.67
+      }
+    },
+    {
+      "id": 5,
+      "severity": "info",
+      "service": "kafka-broker-01",
+      "title": "Consumer Lag Detected",
+      "message": "Consumer lag has increased slightly but within acceptable limits",
+      "timestamp": "2024-01-10T10:08:00Z",
+      "tags": ["kafka", "consumer-lag", "monitoring"],
+      "metrics": {
+        "current_lag": 12,
+        "threshold": 50
+      }
+    }
+  ],
+  "deployment_history": [
+    {
+      "id": "deploy-001",
+      "timestamp": "2024-01-09T14:30:00Z",
+      "version": "v2.1.3",
+      "status": "success",
+      "duration_minutes": 12,
+      "features": {
+        "code_changes": 45,
+        "test_coverage": 0.92,
+        "previous_failures": 0,
+        "deployment_time": "weekday",
+        "team_experience": "senior",
+        "code_complexity": "low",
+        "dependencies_changed": 2
+      },
+      "rollback_occurred": false
+    },
+    {
+      "id": "deploy-002",
+      "timestamp": "2024-01-08T16:45:00Z",
+      "version": "v2.1.2",
+      "status": "failed",
+      "duration_minutes": 8,
+      "features": {
+        "code_changes": 123,
+        "test_coverage": 0.78,
+        "previous_failures": 1,
+        "deployment_time": "evening",
+        "team_experience": "mixed",
+        "code_complexity": "high",
+        "dependencies_changed": 8
+      },
+      "rollback_occurred": true,
+      "failure_reason": "Database migration timeout"
+    },
+    {
+      "id": "deploy-003",
+      "timestamp": "2024-01-07T11:15:00Z",
+      "version": "v2.1.1",
+      "status": "success",
+      "duration_minutes": 15,
+      "features": {
+        "code_changes": 67,
+        "test_coverage": 0.89,
+        "previous_failures": 1,
+        "deployment_time": "weekday",
+        "team_experience": "senior",
+        "code_complexity": "medium",
+        "dependencies_changed": 3
+      },
+      "rollback_occurred": false
+    },
+    {
+      "id": "deploy-004",
+      "timestamp": "2024-01-06T19:30:00Z",
+      "version": "v2.1.0",
+      "status": "failed",
+      "duration_minutes": 5,
+      "features": {
+        "code_changes": 189,
+        "test_coverage": 0.65,
+        "previous_failures": 0,
+        "deployment_time": "weekend",
+        "team_experience": "junior",
+        "code_complexity": "high",
+        "dependencies_changed": 12
+      },
+      "rollback_occurred": true,
+      "failure_reason": "Service startup failures"
+    }
+  ],
+  "metadata": {
+    "generated_at": "2024-01-10T10:30:00Z",
+    "version": "1.0.0",
+    "description": "Sample infrastructure data for Infrastructure Alert Analyzer",
+    "total_services": 8,
+    "total_alerts": 5,
+    "total_deployments": 4
+  }
+}
